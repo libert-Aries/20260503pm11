@@ -39,10 +39,29 @@ class ResourceCell:
 class Building:
     building_type: str
     level: int = 1
+    grid_x: int = -1
+    grid_y: int = -1
 
     @property
     def info(self):
         return BUILDINGS.get(self.building_type, {})
+    
+    @property
+    def current_effects(self):
+        info = self.info
+        if 'level_effects' in info:
+            return info['level_effects'].get(self.level, {})
+        return info
+    
+    @property
+    def can_upgrade(self):
+        info = self.info
+        max_level = info.get('max_level', 1)
+        return self.level < max_level
+    
+    def get_upgrade_cost(self):
+        info = self.info
+        return info.get('upgrade_cost', {'wood': 0, 'stone': 0, 'food': 0})
 
 
 @dataclass
@@ -165,15 +184,28 @@ class GameState:
         if not self.spend_resources(building_type):
             return False, "扣除资源失败"
         
-        building = Building(building_type=building_type)
+        building = Building(building_type=building_type, level=1, grid_x=x, grid_y=y)
         cell.cell_type = CellType.BUILDING
         cell.building = building
         self.buildings.append(building)
         
-        info = BUILDINGS[building_type]
+        return self._apply_building_effects(building, is_upgrade=False)
+
+    def _apply_building_effects(self, building: Building, is_upgrade: bool = False) -> Tuple[bool, str]:
+        effects = building.current_effects
+        info = building.info
+        level_text = f"(等级{building.level})" if building.level > 1 else ""
         
-        if 'population_boost' in info:
-            boost = info['population_boost']
+        if 'population_boost' in effects:
+            boost = effects['population_boost']
+            if is_upgrade:
+                prev_level = building.level - 1
+                prev_effects = info['level_effects'].get(prev_level, {})
+                prev_boost = prev_effects.get('population_boost', 0)
+                boost = boost - prev_boost
+                if boost <= 0:
+                    return True, f"升级成功：{info['name']}{level_text}"
+            
             self.population += boost
             for _ in range(boost):
                 self.characters.append(
@@ -184,13 +216,59 @@ class GameState:
                 )
                 self._next_char_id += 1
         
-        if info.get('collection_boost', False):
+        if effects.get('collection_boost', False):
             self.has_collection_boost = True
         
-        if 'storage_boost' in info:
-            self.storage_limit += info['storage_boost']
+        if 'storage_boost' in effects:
+            storage_boost = effects['storage_boost']
+            if is_upgrade:
+                prev_level = building.level - 1
+                prev_effects = info['level_effects'].get(prev_level, {})
+                prev_storage = prev_effects.get('storage_boost', 0)
+                storage_boost = storage_boost - prev_storage
+            
+            self.storage_limit += storage_boost
         
+        if is_upgrade:
+            return True, f"升级成功：{info['name']}{level_text}"
         return True, f"建造成功：{info['name']}"
+
+    def can_afford_upgrade(self, x: int, y: int) -> Tuple[bool, str]:
+        cell = self.grid[y][x]
+        
+        if cell.cell_type != CellType.BUILDING or not cell.building:
+            return False, "该位置没有建筑"
+        
+        building = cell.building
+        if not building.can_upgrade:
+            return False, "该建筑已达最高等级"
+        
+        cost = building.get_upgrade_cost()
+        if self.resources[ResourceType.WOOD] < cost['wood']:
+            return False, f"木材不足，需要{cost['wood']}"
+        if self.resources[ResourceType.STONE] < cost['stone']:
+            return False, f"矿石不足，需要{cost['stone']}"
+        if self.resources[ResourceType.FOOD] < cost['food']:
+            return False, f"食物不足，需要{cost['food']}"
+        
+        return True, "可以升级"
+
+    def upgrade_building(self, x: int, y: int) -> Tuple[bool, str]:
+        can_upgrade, msg = self.can_afford_upgrade(x, y)
+        if not can_upgrade:
+            return False, msg
+        
+        cell = self.grid[y][x]
+        building = cell.building
+        cost = building.get_upgrade_cost()
+        
+        self.resources[ResourceType.WOOD] -= cost['wood']
+        self.resources[ResourceType.STONE] -= cost['stone']
+        self.resources[ResourceType.FOOD] -= cost['food']
+        
+        building.level += 1
+        
+        return self._apply_building_effects(building, is_upgrade=True)
 
     def add_resource(self, resource_type: ResourceType, amount: int) -> int:
         current = self.resources[resource_type]
