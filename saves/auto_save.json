@@ -1,18 +1,18 @@
 {
-  "day": 2,
+  "day": 3,
   "resources": {
-    "wood": 2,
-    "stone": 6,
-    "food": 20
+    "wood": 1,
+    "stone": 2,
+    "food": 19
   },
   "storage_limit": 100,
-  "population": 7,
-  "score": 27,
+  "population": 6,
+  "score": 45,
   "high_score": 0,
-  "consecutive_good_days": 1,
+  "consecutive_good_days": 2,
   "game_over": false,
   "has_collection_boost": false,
-  "_next_char_id": 8,
+  "_next_char_id": 7,
   "grid": [
     [
       {
@@ -28,14 +28,21 @@
       {
         "x": 2,
         "y": 0,
-        "cell_type": "empty"
+        "cell_type": "resource",
+        "resource": {
+          "type": "wood",
+          "amount": 3,
+          "is_available": true,
+          "days_to_refresh": 0,
+          "max_amount": 3
+        }
       },
       {
         "x": 3,
         "y": 0,
         "cell_type": "resource",
         "resource": {
-          "type": "stone",
+          "type": "wood",
           "amount": 1,
           "is_available": true,
           "days_to_refresh": 0,
@@ -45,11 +52,121 @@
       {
         "x": 4,
         "y": 0,
-        "cell_type": "empty"
+        "cell_type": "resource",
+        "resource": {
+          "type": "wood",
+          "amount": 3,
+          "is_available": true,
+          "days_to_refresh": 0,
+          "max_amount": 3
+        }
       },
       {
         "x": 5,
         "y": 0,
+        "cell_type": "empty"
+      },
+      {
+        "x": 6,
+        "y": 0,
+        "cell_type": "empty"
+      },
+      {
+        "x": 7,
+        "y": 0,
+        "cell_type": "empty"
+      },
+      {
+        "x": 8,
+        "y": 0,
+        "cell_type": "empty"
+      },
+      {
+        "x": 9,
+        "y": 0,
+        "cell_type": "empty"
+      }
+    ],
+    [
+      {
+        "x": 0,
+        "y": 1,
+        "cell_type": "empty"
+      },
+      {
+        "x": 1,
+        "y": 1,
+        "cell_type": "empty"
+      },
+      {
+        "x": 2,
+        "y": 1,
+        "cell_type": "empty"
+      },
+      {
+        "x": 3,
+        "y": 1,
+        "cell_type": "empty"
+      },
+      {
+        "x": 4,
+        "y": 1,
+        "cell_type": "empty"
+      },
+      {
+        "x": 5,
+        "y": 1,
+        "cell_type": "empty"
+      },
+      {
+        "x": 6,
+        "y": 1,
+        "cell_type": "empty"
+      },
+      {
+        "x": 7,
+        "y": 1,
+        "cell_type": "empty"
+      },
+      {
+        "x": 8,
+        "y": 1,
+        "cell_type": "empty"
+      },
+      {
+        "x": 9,
+        "y": 1,
+        "cell_type": "resource",
+        "resource": {
+          "type": "stone",
+          "amount": 1,
+          "is_available": true,
+          "days_to_refresh": 0,
+          "max_amount": 3
+        }
+      }
+    ],
+    [
+      {
+        "x": 0,
+        "y": 2,
+        "cell_type": "resource",
+        "resource": {
+          "type": "stone",
+          "amount": 3,
+          "is_available": true,
+          "days_to_refresh": 0,
+          "max_amount": 3
+        }
+      },
+      {
+        "x": 1,
+        "y": 2,
+        "cell_type": "empty"
+      },
+      {
+        "x": 2,
+        "y": 2,
         "cell_type": "resource",
         "resource": {
           "type": "food",
@@ -60,75 +177,21 @@
         }
       },
       {
-        "x": 6,
-        "y": 0,
-        "cell_type": "empty"
-      },
-      {
-        "x": 7,
-        "y": 0,
-        "cell_type": "empty"
-      },
-      {
-        "x": 8,
-        "y": 0,
-        "cell_type": "empty"
-      },
-      {
-        "x": 9,
-        "y": 0,
-        "cell_type": "empty"
-      }
-    ],
-    [
-      {
-        "x": 0,
-        "y": 1,
-        "cell_type": "empty"
-      },
-      {
-        "x": 1,
-        "y": 1,
-        "cell_type": "empty"
-      },
-      {
-        "x": 2,
-        "y": 1,
-        "cell_type": "empty"
-      },
-      {
         "x": 3,
-        "y": 1,
-        "cell_type": "resource",
-        "resource": {
-          "type": "wood",
-          "amount": 1,
-          "is_available": true,
-          "days_to_refresh": 0,
-          "max_amount": 3
-        }
+        "y": 2,
+        "cell_type": "empty"
       },
       {
         "x": 4,
-        "y": 1,
+        "y": 2,
         "cell_type": "empty"
       },
       {
         "x": 5,
-        "y": 1,
-        "cell_type": "empty"
-      },
-      {
-        "x": 6,
-        "y": 1,
-        "cell_type": "empty"
-      },
-      {
-        "x": 7,
-        "y": 1,
+        "y": 2,
         "cell_type": "resource",
         "resource": {
-          "type": "wood",
+          "type": "food",
           "amount": 3,
           "is_available": true,
           "days_to_refresh": 0,
@@ -136,48 +199,6 @@
         }
       },
       {
-        "x": 8,
-        "y": 1,
-        "cell_type": "empty"
-      },
-      {
-        "x": 9,
-        "y": 1,
-        "cell_type": "empty"
-      }
-    ],
-    [
-      {
-        "x": 0,
-        "y": 2,
-        "cell_type": "empty"
-      },
-      {
-        "x": 1,
-        "y": 2,
-        "cell_type": "empty"
-      },
-      {
-        "x": 2,
-        "y": 2,
-        "cell_type": "empty"
-      },
-      {
-        "x": 3,
-        "y": 2,
-        "cell_type": "empty"
-      },
-      {
-        "x": 4,
-        "y": 2,
-        "cell_type": "empty"
-      },
-      {
-        "x": 5,
-        "y": 2,
-        "cell_type": "empty"
-      },
-      {
         "x": 6,
         "y": 2,
         "cell_type": "empty"
@@ -190,81 +211,25 @@
       {
         "x": 8,
         "y": 2,
-        "cell_type": "empty"
-      },
-      {
-        "x": 9,
-        "y": 2,
-        "cell_type": "empty"
-      }
-    ],
-    [
-      {
-        "x": 0,
-        "y": 3,
-        "cell_type": "empty"
-      },
-      {
-        "x": 1,
-        "y": 3,
-        "cell_type": "empty"
-      },
-      {
-        "x": 2,
-        "y": 3,
-        "cell_type": "empty"
-      },
-      {
-        "x": 3,
-        "y": 3,
-        "cell_type": "empty"
-      },
-      {
-        "x": 4,
-        "y": 3,
-        "cell_type": "empty"
-      },
-      {
-        "x": 5,
-        "y": 3,
         "cell_type": "resource",
         "resource": {
-          "type": "food",
-          "amount": 1,
+          "type": "wood",
+          "amount": 2,
           "is_available": true,
           "days_to_refresh": 0,
           "max_amount": 3
         }
       },
       {
-        "x": 6,
-        "y": 3,
-        "cell_type": "empty"
-      },
-      {
-        "x": 7,
-        "y": 3,
-        "cell_type": "empty"
-      },
-      {
-        "x": 8,
-        "y": 3,
-        "cell_type": "building",
-        "building": {
-          "type": "hut",
-          "level": 1
-        }
-      },
-      {
         "x": 9,
-        "y": 3,
+        "y": 2,
         "cell_type": "empty"
       }
     ],
     [
       {
         "x": 0,
-        "y": 4,
+        "y": 3,
         "cell_type": "resource",
         "resource": {
           "type": "stone",
@@ -276,15 +241,67 @@
       },
       {
         "x": 1,
-        "y": 4,
+        "y": 3,
+        "cell_type": "empty"
+      },
+      {
+        "x": 2,
+        "y": 3,
+        "cell_type": "empty"
+      },
+      {
+        "x": 3,
+        "y": 3,
+        "cell_type": "empty"
+      },
+      {
+        "x": 4,
+        "y": 3,
+        "cell_type": "empty"
+      },
+      {
+        "x": 5,
+        "y": 3,
+        "cell_type": "empty"
+      },
+      {
+        "x": 6,
+        "y": 3,
         "cell_type": "resource",
         "resource": {
-          "type": "food",
-          "amount": 1,
+          "type": "wood",
+          "amount": 2,
           "is_available": true,
           "days_to_refresh": 0,
           "max_amount": 3
         }
+      },
+      {
+        "x": 7,
+        "y": 3,
+        "cell_type": "empty"
+      },
+      {
+        "x": 8,
+        "y": 3,
+        "cell_type": "empty"
+      },
+      {
+        "x": 9,
+        "y": 3,
+        "cell_type": "empty"
+      }
+    ],
+    [
+      {
+        "x": 0,
+        "y": 4,
+        "cell_type": "empty"
+      },
+      {
+        "x": 1,
+        "y": 4,
+        "cell_type": "empty"
       },
       {
         "x": 2,
@@ -299,14 +316,7 @@
       {
         "x": 4,
         "y": 4,
-        "cell_type": "resource",
-        "resource": {
-          "type": "food",
-          "amount": 1,
-          "is_available": true,
-          "days_to_refresh": 0,
-          "max_amount": 3
-        }
+        "cell_type": "empty"
       },
       {
         "x": 5,
@@ -329,7 +339,7 @@
         "cell_type": "resource",
         "resource": {
           "type": "wood",
-          "amount": 1,
+          "amount": 2,
           "is_available": true,
           "days_to_refresh": 0,
           "max_amount": 3
@@ -338,14 +348,7 @@
       {
         "x": 9,
         "y": 4,
-        "cell_type": "resource",
-        "resource": {
-          "type": "wood",
-          "amount": 3,
-          "is_available": true,
-          "days_to_refresh": 0,
-          "max_amount": 3
-        }
+        "cell_type": "empty"
       }
     ],
     [
@@ -357,14 +360,9 @@
       {
         "x": 1,
         "y": 5,
-        "cell_type": "empty"
-      },
-      {
-        "x": 2,
-        "y": 5,
         "cell_type": "resource",
         "resource": {
-          "type": "wood",
+          "type": "food",
           "amount": 3,
           "is_available": true,
           "days_to_refresh": 0,
@@ -372,50 +370,48 @@
         }
       },
       {
-        "x": 3,
-        "y": 5,
-        "cell_type": "empty"
-      },
-      {
-        "x": 4,
-        "y": 5,
-        "cell_type": "empty"
-      },
-      {
-        "x": 5,
-        "y": 5,
-        "cell_type": "empty"
-      },
-      {
-        "x": 6,
-        "y": 5,
-        "cell_type": "empty"
-      },
-      {
-        "x": 7,
-        "y": 5,
-        "cell_type": "empty"
-      },
-      {
-        "x": 8,
-        "y": 5,
-        "cell_type": "resource",
-        "resource": {
-          "type": "wood",
-          "amount": 1,
-          "is_available": true,
-          "days_to_refresh": 0,
-          "max_amount": 3
-        }
-      },
-      {
-        "x": 9,
+        "x": 2,
         "y": 5,
         "cell_type": "building",
         "building": {
           "type": "hut",
-          "level": 1
+          "level": 2
         }
+      },
+      {
+        "x": 3,
+        "y": 5,
+        "cell_type": "empty"
+      },
+      {
+        "x": 4,
+        "y": 5,
+        "cell_type": "empty"
+      },
+      {
+        "x": 5,
+        "y": 5,
+        "cell_type": "empty"
+      },
+      {
+        "x": 6,
+        "y": 5,
+        "cell_type": "empty"
+      },
+      {
+        "x": 7,
+        "y": 5,
+        "cell_type": "empty"
+      },
+      {
+        "x": 8,
+        "y": 5,
+        "cell_type": "empty"
+      },
+      {
+        "x": 9,
+        "y": 5,
+        "cell_type": "empty"
       }
     ],
     [
@@ -432,7 +428,14 @@
       {
         "x": 2,
         "y": 6,
-        "cell_type": "empty"
+        "cell_type": "resource",
+        "resource": {
+          "type": "stone",
+          "amount": 2,
+          "is_available": true,
+          "days_to_refresh": 0,
+          "max_amount": 3
+        }
       },
       {
         "x": 3,
@@ -449,7 +452,7 @@
         "y": 6,
         "cell_type": "resource",
         "resource": {
-          "type": "stone",
+          "type": "food",
           "amount": 2,
           "is_available": true,
           "days_to_refresh": 0,
@@ -466,7 +469,7 @@
         "y": 6,
         "cell_type": "resource",
         "resource": {
-          "type": "wood",
+          "type": "food",
           "amount": 1,
           "is_available": true,
           "days_to_refresh": 0,
@@ -493,7 +496,14 @@
       {
         "x": 1,
         "y": 7,
-        "cell_type": "empty"
+        "cell_type": "resource",
+        "resource": {
+          "type": "wood",
+          "amount": 2,
+          "is_available": true,
+          "days_to_refresh": 0,
+          "max_amount": 3
+        }
       },
       {
         "x": 2,
@@ -513,15 +523,17 @@
       {
         "x": 5,
         "y": 7,
-        "cell_type": "empty"
+        "cell_type": "resource",
+        "resource": {
+          "type": "stone",
+          "amount": 0,
+          "is_available": false,
+          "days_to_refresh": 4,
+          "max_amount": 3
+        }
       },
       {
         "x": 6,
-        "y": 7,
-        "cell_type": "empty"
-      },
-      {
-        "x": 7,
         "y": 7,
         "cell_type": "building",
         "building": {
@@ -530,118 +542,16 @@
         }
       },
       {
-        "x": 8,
-        "y": 7,
-        "cell_type": "empty"
-      },
-      {
-        "x": 9,
-        "y": 7,
-        "cell_type": "empty"
-      }
-    ],
-    [
-      {
-        "x": 0,
-        "y": 8,
-        "cell_type": "resource",
-        "resource": {
-          "type": "stone",
-          "amount": 3,
-          "is_available": true,
-          "days_to_refresh": 0,
-          "max_amount": 3
-        }
-      },
-      {
-        "x": 1,
-        "y": 8,
-        "cell_type": "empty"
-      },
-      {
-        "x": 2,
-        "y": 8,
-        "cell_type": "empty"
-      },
-      {
-        "x": 3,
-        "y": 8,
-        "cell_type": "empty"
-      },
-      {
-        "x": 4,
-        "y": 8,
-        "cell_type": "empty"
-      },
-      {
-        "x": 5,
-        "y": 8,
-        "cell_type": "empty"
-      },
-      {
-        "x": 6,
-        "y": 8,
-        "cell_type": "resource",
-        "resource": {
-          "type": "stone",
-          "amount": 2,
-          "is_available": true,
-          "days_to_refresh": 0,
-          "max_amount": 3
-        }
-      },
-      {
         "x": 7,
-        "y": 8,
-        "cell_type": "resource",
-        "resource": {
-          "type": "wood",
-          "amount": 2,
-          "is_available": true,
-          "days_to_refresh": 0,
-          "max_amount": 3
-        }
+        "y": 7,
+        "cell_type": "empty"
       },
       {
         "x": 8,
-        "y": 8,
+        "y": 7,
         "cell_type": "resource",
         "resource": {
           "type": "wood",
-          "amount": 2,
-          "is_available": true,
-          "days_to_refresh": 0,
-          "max_amount": 3
-        }
-      },
-      {
-        "x": 9,
-        "y": 8,
-        "cell_type": "empty"
-      }
-    ],
-    [
-      {
-        "x": 0,
-        "y": 9,
-        "cell_type": "empty"
-      },
-      {
-        "x": 1,
-        "y": 9,
-        "cell_type": "empty"
-      },
-      {
-        "x": 2,
-        "y": 9,
-        "cell_type": "empty"
-      },
-      {
-        "x": 3,
-        "y": 9,
-        "cell_type": "resource",
-        "resource": {
-          "type": "food",
           "amount": 1,
           "is_available": true,
           "days_to_refresh": 0,
@@ -649,6 +559,92 @@
         }
       },
       {
+        "x": 9,
+        "y": 7,
+        "cell_type": "empty"
+      }
+    ],
+    [
+      {
+        "x": 0,
+        "y": 8,
+        "cell_type": "empty"
+      },
+      {
+        "x": 1,
+        "y": 8,
+        "cell_type": "empty"
+      },
+      {
+        "x": 2,
+        "y": 8,
+        "cell_type": "empty"
+      },
+      {
+        "x": 3,
+        "y": 8,
+        "cell_type": "empty"
+      },
+      {
+        "x": 4,
+        "y": 8,
+        "cell_type": "empty"
+      },
+      {
+        "x": 5,
+        "y": 8,
+        "cell_type": "empty"
+      },
+      {
+        "x": 6,
+        "y": 8,
+        "cell_type": "resource",
+        "resource": {
+          "type": "wood",
+          "amount": 2,
+          "is_available": true,
+          "days_to_refresh": 0,
+          "max_amount": 3
+        }
+      },
+      {
+        "x": 7,
+        "y": 8,
+        "cell_type": "empty"
+      },
+      {
+        "x": 8,
+        "y": 8,
+        "cell_type": "empty"
+      },
+      {
+        "x": 9,
+        "y": 8,
+        "cell_type": "empty"
+      }
+    ],
+    [
+      {
+        "x": 0,
+        "y": 9,
+        "cell_type": "empty"
+      },
+      {
+        "x": 1,
+        "y": 9,
+        "cell_type": "empty"
+      },
+      {
+        "x": 2,
+        "y": 9,
+        "cell_type": "empty"
+      },
+      {
+        "x": 3,
+        "y": 9,
+        "cell_type": "empty"
+      },
+      {
         "x": 4,
         "y": 9,
         "cell_type": "empty"
@@ -656,7 +652,14 @@
       {
         "x": 5,
         "y": 9,
-        "cell_type": "empty"
+        "cell_type": "resource",
+        "resource": {
+          "type": "wood",
+          "amount": 1,
+          "is_available": true,
+          "days_to_refresh": 0,
+          "max_amount": 3
+        }
       },
       {
         "x": 6,
@@ -666,7 +669,14 @@
       {
         "x": 7,
         "y": 9,
-        "cell_type": "empty"
+        "cell_type": "resource",
+        "resource": {
+          "type": "stone",
+          "amount": 1,
+          "is_available": true,
+          "days_to_refresh": 0,
+          "max_amount": 3
+        }
       },
       {
         "x": 8,
@@ -686,8 +696,8 @@
       "name": "村民1",
       "is_busy": true,
       "assigned_cell": [
-        3,
-        1
+        2,
+        2
       ],
       "collection_progress": 0.0,
       "collected_today": 0
@@ -706,7 +716,7 @@
       "is_busy": true,
       "assigned_cell": [
         5,
-        3
+        6
       ],
       "collection_progress": 0.0,
       "collected_today": 0
@@ -716,8 +726,8 @@
       "name": "村民4",
       "is_busy": true,
       "assigned_cell": [
-        8,
-        5
+        2,
+        6
       ],
       "collection_progress": 0.0,
       "collected_today": 0
@@ -725,6 +735,14 @@
     {
       "char_id": 5,
       "name": "村民5",
+      "is_busy": false,
+      "assigned_cell": null,
+      "collection_progress": 0.0,
+      "collected_today": 0
+    },
+    {
+      "char_id": 6,
+      "name": "村民6",
       "is_busy": true,
       "assigned_cell": [
         6,
@@ -732,26 +750,9 @@
       ],
       "collection_progress": 0.0,
       "collected_today": 0
-    },
-    {
-      "char_id": 6,
-      "name": "村民6",
-      "is_busy": false,
-      "assigned_cell": null,
-      "collection_progress": 0.0,
-      "collected_today": 0
-    },
-    {
-      "char_id": 7,
-      "name": "村民7",
-      "is_busy": false,
-      "assigned_cell": null,
-      "collection_progress": 0.0,
-      "collected_today": 0
     }
   ],
   "buildings": [
-    "hut",
     "hut",
     "hut"
   ]
