@@ -232,17 +232,20 @@ class TkinterGame:
         self._clear_frame()
         self.current_screen = GameScreen.PLAYING
         
+        self.root.geometry("1400x900")
+        self.root.minsize(1200, 800)
+        
         main_frame = tk.Frame(self.root, bg=ResourceColors.LIGHT_GRAY)
         main_frame.pack(fill=tk.BOTH, expand=True)
         
-        top_frame = tk.Frame(main_frame, bg=ResourceColors.WHITE, height=80)
+        top_frame = tk.Frame(main_frame, bg=ResourceColors.WHITE, height=100)
         top_frame.pack(fill=tk.X)
         top_frame.pack_propagate(False)
         
         self._draw_top_bar(top_frame)
         
         content_frame = tk.Frame(main_frame, bg=ResourceColors.LIGHT_GRAY)
-        content_frame.pack(fill=tk.BOTH, expand=True, padx=20, pady=10)
+        content_frame.pack(fill=tk.BOTH, expand=True, padx=15, pady=10)
         
         left_frame = tk.Frame(content_frame, bg=ResourceColors.LIGHT_GRAY)
         left_frame.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
@@ -267,14 +270,33 @@ class TkinterGame:
         ttk.Label(zoom_frame, text="(或使用鼠标滚轮)", style='Small.TLabel',
                  background=ResourceColors.LIGHT_GRAY).pack(side=tk.LEFT, padx=10)
         
-        grid_frame = tk.Frame(left_frame, bg=ResourceColors.LIGHT_GRAY)
-        grid_frame.pack(pady=5)
+        ttk.Button(zoom_frame, text="📊 状态详情", style='Small.TButton',
+                  command=self._show_status_detail).pack(side=tk.RIGHT, padx=10)
         
-        self._draw_grid(grid_frame)
+        grid_canvas = tk.Canvas(left_frame, bg=ResourceColors.LIGHT_GRAY, highlightthickness=0)
+        grid_scroll_y = ttk.Scrollbar(left_frame, orient="vertical", command=grid_canvas.yview)
+        grid_scroll_x = ttk.Scrollbar(left_frame, orient="horizontal", command=grid_canvas.xview)
+        
+        grid_container = tk.Frame(grid_canvas, bg=ResourceColors.LIGHT_GRAY)
+        
+        grid_container.bind(
+            "<Configure>",
+            lambda e: grid_canvas.configure(scrollregion=grid_canvas.bbox("all"))
+        )
+        
+        grid_canvas.create_window((0, 0), window=grid_container, anchor="nw")
+        grid_canvas.configure(yscrollcommand=grid_scroll_y.set, xscrollcommand=grid_scroll_x.set)
+        
+        grid_scroll_y.pack(side=tk.RIGHT, fill=tk.Y)
+        grid_scroll_x.pack(side=tk.BOTTOM, fill=tk.X)
+        grid_canvas.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
+        
+        self._draw_grid(grid_container)
         
         right_frame = tk.Frame(content_frame, bg=ResourceColors.WHITE, 
-                               relief=tk.RIDGE, borderwidth=2)
-        right_frame.pack(side=tk.RIGHT, fill=tk.Y, padx=(20, 0))
+                               relief=tk.RIDGE, borderwidth=2, width=280)
+        right_frame.pack(side=tk.RIGHT, fill=tk.Y, padx=(15, 0))
+        right_frame.pack_propagate(False)
         
         self._draw_right_panel(right_frame)
         
@@ -296,70 +318,111 @@ class TkinterGame:
                 self._adjust_zoom(-1)
 
     def _draw_top_bar(self, parent):
-        left_part = tk.Frame(parent, bg=ResourceColors.WHITE)
-        left_part.pack(side=tk.LEFT, padx=20, pady=15)
+        if not self.state:
+            return
         
-        day_text = f"第 {self.state.day} 天" if self.state else "第 1 天"
-        ttk.Label(left_part, text=day_text, 
-                 font=('Microsoft YaHei', 16, 'bold'),
-                 background=ResourceColors.WHITE).pack(side=tk.LEFT, padx=10)
+        day = self.state.day
+        population = self.state.population
+        score = self.state.score
+        wood = self.state.resources[ResourceType.WOOD]
+        stone = self.state.resources[ResourceType.STONE]
+        food = self.state.resources[ResourceType.FOOD]
+        storage_total = sum(self.state.resources.values())
+        storage_limit = self.state.storage_limit
+        consecutive = self.state.consecutive_good_days
         
-        pop_text = f"人口: {self.state.population}" if self.state else "人口: 1"
-        ttk.Label(left_part, text=pop_text,
-                 font=('Microsoft YaHei', 14),
+        food_warning = food < population * 3
+        food_color = ResourceColors.RED if food_warning else ResourceColors.ORANGE
+        
+        top_row = tk.Frame(parent, bg=ResourceColors.WHITE)
+        top_row.pack(fill=tk.X, padx=15, pady=(10, 3))
+        
+        ttk.Label(top_row, text=f"📅 第 {day} 天", 
+                 font=('Microsoft YaHei', 15, 'bold'),
+                 background=ResourceColors.WHITE).pack(side=tk.LEFT, padx=8)
+        
+        ttk.Label(top_row, text=f"👥 人口: {population}",
+                 font=('Microsoft YaHei', 13),
                  foreground=ResourceColors.BLUE,
-                 background=ResourceColors.WHITE).pack(side=tk.LEFT, padx=20)
+                 background=ResourceColors.WHITE).pack(side=tk.LEFT, padx=15)
         
-        score_text = f"得分: {self.state.score}" if self.state else "得分: 0"
-        ttk.Label(left_part, text=score_text,
-                 font=('Microsoft YaHei', 14),
+        ttk.Label(top_row, text=f"⭐ 得分: {score}",
+                 font=('Microsoft YaHei', 13),
                  foreground=ResourceColors.GOLD,
-                 background=ResourceColors.WHITE).pack(side=tk.LEFT, padx=20)
+                 background=ResourceColors.WHITE).pack(side=tk.LEFT, padx=15)
         
-        right_part = tk.Frame(parent, bg=ResourceColors.WHITE)
-        right_part.pack(side=tk.RIGHT, padx=20, pady=15)
+        if consecutive > 0:
+            bonus_color = ResourceColors.GOLD if consecutive >= 7 else ResourceColors.YELLOW
+            ttk.Label(top_row, text=f"🔥 连续好日子: {consecutive}/7",
+                     font=('Microsoft YaHei', 12),
+                     foreground=bonus_color,
+                     background=ResourceColors.WHITE).pack(side=tk.LEFT, padx=20)
         
-        if self.state:
-            wood = self.state.resources[ResourceType.WOOD]
-            stone = self.state.resources[ResourceType.STONE]
-            food = self.state.resources[ResourceType.FOOD]
-            storage_total = sum(self.state.resources.values())
-            storage_limit = self.state.storage_limit
-            
-            res_frame = tk.Frame(right_part, bg=ResourceColors.WHITE)
-            res_frame.pack()
-            
-            ttk.Label(res_frame, text=f"木材: {wood}",
-                     font=('Microsoft YaHei', 12),
-                     foreground=ResourceColors.GREEN,
-                     background=ResourceColors.WHITE).pack(side=tk.LEFT, padx=15)
-            ttk.Label(res_frame, text=f"矿石: {stone}",
-                     font=('Microsoft YaHei', 12),
-                     foreground=ResourceColors.DARK_GRAY,
-                     background=ResourceColors.WHITE).pack(side=tk.LEFT, padx=15)
-            
-            food_warning = food < self.state.population * 3
-            food_color = ResourceColors.RED if food_warning else ResourceColors.ORANGE
-            ttk.Label(res_frame, text=f"食物: {food}",
-                     font=('Microsoft YaHei', 12),
-                     foreground=food_color,
-                     background=ResourceColors.WHITE).pack(side=tk.LEFT, padx=15)
-            
-            storage_frame = tk.Frame(right_part, bg=ResourceColors.WHITE)
-            storage_frame.pack(pady=5)
-            
-            ttk.Label(storage_frame, text=f"存储: {storage_total}/{storage_limit}",
-                     font=('Microsoft YaHei', 10),
-                     foreground=ResourceColors.DARK_GRAY,
-                     background=ResourceColors.WHITE).pack(side=tk.LEFT, padx=10)
-            
-            if self.state.consecutive_good_days > 0:
-                bonus_color = ResourceColors.GOLD if self.state.consecutive_good_days >= 7 else ResourceColors.YELLOW
-                ttk.Label(storage_frame, 
-                         text=f"连续好日子: {self.state.consecutive_good_days}/7",
-                         font=('Microsoft YaHei', 10),
-                         foreground=bonus_color,
-                         background=ResourceColors.WHITE).pack(side=tk.LEFT, padx=20)
+        bottom_row = tk.Frame(parent, bg=ResourceColors.WHITE)
+        bottom_row.pack(fill=tk.X, padx=15, pady=(0, 8))
+        
+        res_container = tk.Frame(bottom_row, bg=ResourceColors.WHITE)
+        res_container.pack(side=tk.LEFT)
+        
+        wood_frame = tk.Frame(res_container, bg=ResourceColors.WHITE)
+        wood_frame.pack(side=tk.LEFT, padx=8)
+        ttk.Label(wood_frame, text="🪵 木材",
+                 font=('Microsoft YaHei', 11, 'bold'),
+                 foreground=ResourceColors.GREEN,
+                 background=ResourceColors.WHITE).pack(anchor=tk.W)
+        ttk.Label(wood_frame, text=f"{wood}",
+                 font=('Microsoft YaHei', 14, 'bold'),
+                 foreground=ResourceColors.GREEN,
+                 background=ResourceColors.WHITE).pack(anchor=tk.W)
+        
+        stone_frame = tk.Frame(res_container, bg=ResourceColors.WHITE)
+        stone_frame.pack(side=tk.LEFT, padx=8)
+        ttk.Label(stone_frame, text="⛏️ 矿石",
+                 font=('Microsoft YaHei', 11, 'bold'),
+                 foreground=ResourceColors.DARK_GRAY,
+                 background=ResourceColors.WHITE).pack(anchor=tk.W)
+        ttk.Label(stone_frame, text=f"{stone}",
+                 font=('Microsoft YaHei', 14, 'bold'),
+                 foreground=ResourceColors.DARK_GRAY,
+                 background=ResourceColors.WHITE).pack(anchor=tk.W)
+        
+        food_frame = tk.Frame(res_container, bg=ResourceColors.WHITE)
+        food_frame.pack(side=tk.LEFT, padx=8)
+        ttk.Label(food_frame, text="🍎 食物",
+                 font=('Microsoft YaHei', 11, 'bold'),
+                 foreground=food_color,
+                 background=ResourceColors.WHITE).pack(anchor=tk.W)
+        ttk.Label(food_frame, text=f"{food}",
+                 font=('Microsoft YaHei', 14, 'bold'),
+                 foreground=food_color,
+                 background=ResourceColors.WHITE).pack(anchor=tk.W)
+        
+        food_needed = population
+        ttk.Label(food_frame, text=f"(需{food_needed}/天)",
+                 font=('Microsoft YaHei', 9),
+                 foreground=food_color,
+                 background=ResourceColors.WHITE).pack(anchor=tk.W)
+        
+        storage_frame = tk.Frame(res_container, bg=ResourceColors.WHITE)
+        storage_frame.pack(side=tk.LEFT, padx=15)
+        ttk.Label(storage_frame, text="📦 存储",
+                 font=('Microsoft YaHei', 11, 'bold'),
+                 foreground=ResourceColors.DARK_GRAY,
+                 background=ResourceColors.WHITE).pack(anchor=tk.W)
+        ttk.Label(storage_frame, text=f"{storage_total}/{storage_limit}",
+                 font=('Microsoft YaHei', 14, 'bold'),
+                 foreground=ResourceColors.DARK_GRAY,
+                 background=ResourceColors.WHITE).pack(anchor=tk.W)
+        
+        storage_pct = int(storage_total / storage_limit * 100) if storage_limit > 0 else 0
+        ttk.Label(storage_frame, text=f"({storage_pct}%)",
+                 font=('Microsoft YaHei', 9),
+                 foreground=ResourceColors.DARK_GRAY,
+                 background=ResourceColors.WHITE).pack(anchor=tk.W)
+        
+        status_btn = ttk.Button(bottom_row, text="📋 查看完整状态", style='Small.TButton',
+                                command=self._show_status_detail)
+        status_btn.pack(side=tk.RIGHT, padx=10)
 
     def _draw_grid(self, parent):
         self.grid_buttons = []
@@ -812,6 +875,241 @@ class TkinterGame:
 
     def _refresh_game_screen(self):
         self._show_game_screen()
+
+    def _show_status_detail(self):
+        if not self.state:
+            return
+        
+        detail_window = tk.Toplevel(self.root)
+        detail_window.title("游戏状态详情")
+        detail_window.geometry("500x650")
+        detail_window.minsize(450, 550)
+        detail_window.transient(self.root)
+        detail_window.grab_set()
+        
+        canvas = tk.Canvas(detail_window, bg=ResourceColors.WHITE, highlightthickness=0)
+        scrollbar = ttk.Scrollbar(detail_window, orient="vertical", command=canvas.yview)
+        content_frame = tk.Frame(canvas, bg=ResourceColors.WHITE)
+        
+        content_frame.bind(
+            "<Configure>",
+            lambda e: canvas.configure(scrollregion=canvas.bbox("all"))
+        )
+        
+        canvas.create_window((0, 0), window=content_frame, anchor="nw", width=480)
+        canvas.configure(yscrollcommand=scrollbar.set)
+        
+        scrollbar.pack(side=tk.RIGHT, fill=tk.Y)
+        canvas.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
+        
+        ttk.Label(content_frame, text="📊 游戏状态详情",
+                 font=('Microsoft YaHei', 18, 'bold'),
+                 foreground=ResourceColors.BUILDING_HUT,
+                 background=ResourceColors.WHITE).pack(pady=(15, 10))
+        
+        ttk.Separator(content_frame, orient='horizontal').pack(fill=tk.X, pady=5, padx=15)
+        
+        basic_frame = tk.LabelFrame(content_frame, text="基本信息", 
+                                    font=('Microsoft YaHei', 12, 'bold'),
+                                    bg=ResourceColors.WHITE, padx=10, pady=10)
+        basic_frame.pack(fill=tk.X, padx=15, pady=5)
+        
+        day = self.state.day
+        population = self.state.population
+        score = self.state.score
+        high_score = self.state.high_score
+        consecutive = self.state.consecutive_good_days
+        building_count = self.state.get_building_count()
+        
+        ttk.Label(basic_frame, text=f"📅 当前天数: 第 {day} 天",
+                 font=('Microsoft YaHei', 12),
+                 background=ResourceColors.WHITE).pack(anchor=tk.W, pady=2)
+        ttk.Label(basic_frame, text=f"👥 人口数量: {population} 人",
+                 font=('Microsoft YaHei', 12),
+                 foreground=ResourceColors.BLUE,
+                 background=ResourceColors.WHITE).pack(anchor=tk.W, pady=2)
+        ttk.Label(basic_frame, text=f"⭐ 当前得分: {score}",
+                 font=('Microsoft YaHei', 12),
+                 foreground=ResourceColors.GOLD,
+                 background=ResourceColors.WHITE).pack(anchor=tk.W, pady=2)
+        ttk.Label(basic_frame, text=f"🏆 历史最高分: {high_score}",
+                 font=('Microsoft YaHei', 12),
+                 foreground=ResourceColors.GOLD,
+                 background=ResourceColors.WHITE).pack(anchor=tk.W, pady=2)
+        ttk.Label(basic_frame, text=f"🏗️  建筑数量: {building_count} 座",
+                 font=('Microsoft YaHei', 12),
+                 foreground=ResourceColors.BUILDING_HUT,
+                 background=ResourceColors.WHITE).pack(anchor=tk.W, pady=2)
+        
+        if consecutive > 0:
+            bonus_color = ResourceColors.GOLD if consecutive >= 7 else ResourceColors.YELLOW
+            ttk.Label(basic_frame, text=f"🔥 连续好日子: {consecutive}/7 天",
+                     font=('Microsoft YaHei', 12),
+                     foreground=bonus_color,
+                     background=ResourceColors.WHITE).pack(anchor=tk.W, pady=2)
+        
+        ttk.Separator(content_frame, orient='horizontal').pack(fill=tk.X, pady=5, padx=15)
+        
+        res_frame = tk.LabelFrame(content_frame, text="资源状态", 
+                                   font=('Microsoft YaHei', 12, 'bold'),
+                                   bg=ResourceColors.WHITE, padx=10, pady=10)
+        res_frame.pack(fill=tk.X, padx=15, pady=5)
+        
+        wood = self.state.resources[ResourceType.WOOD]
+        stone = self.state.resources[ResourceType.STONE]
+        food = self.state.resources[ResourceType.FOOD]
+        storage_total = sum(self.state.resources.values())
+        storage_limit = self.state.storage_limit
+        storage_pct = int(storage_total / storage_limit * 100) if storage_limit > 0 else 0
+        
+        food_needed = population
+        food_days = food // food_needed if food_needed > 0 else 0
+        food_warning = food < population * 3
+        food_color = ResourceColors.RED if food_warning else ResourceColors.ORANGE
+        
+        wood_frame = tk.Frame(res_frame, bg=ResourceColors.WHITE)
+        wood_frame.pack(fill=tk.X, pady=3)
+        ttk.Label(wood_frame, text=f"🪵 木材: {wood}",
+                 font=('Microsoft YaHei', 12, 'bold'),
+                 foreground=ResourceColors.GREEN,
+                 background=ResourceColors.WHITE).pack(side=tk.LEFT)
+        
+        stone_frame = tk.Frame(res_frame, bg=ResourceColors.WHITE)
+        stone_frame.pack(fill=tk.X, pady=3)
+        ttk.Label(stone_frame, text=f"⛏️ 矿石: {stone}",
+                 font=('Microsoft YaHei', 12, 'bold'),
+                 foreground=ResourceColors.DARK_GRAY,
+                 background=ResourceColors.WHITE).pack(side=tk.LEFT)
+        
+        food_frame = tk.Frame(res_frame, bg=ResourceColors.WHITE)
+        food_frame.pack(fill=tk.X, pady=3)
+        ttk.Label(food_frame, text=f"🍎 食物: {food}",
+                 font=('Microsoft YaHei', 12, 'bold'),
+                 foreground=food_color,
+                 background=ResourceColors.WHITE).pack(side=tk.LEFT)
+        ttk.Label(food_frame, text=f" (每天需{food_needed}, 约{food_days}天)",
+                 font=('Microsoft YaHei', 10),
+                 foreground=food_color,
+                 background=ResourceColors.WHITE).pack(side=tk.LEFT, padx=5)
+        
+        if food_warning:
+            ttk.Label(res_frame, text="⚠️ 警告: 食物不足！请尽快采集或检查人口。",
+                     font=('Microsoft YaHei', 10),
+                     foreground=ResourceColors.RED,
+                     background=ResourceColors.WHITE).pack(anchor=tk.W, pady=2)
+        
+        storage_frame = tk.Frame(res_frame, bg=ResourceColors.WHITE)
+        storage_frame.pack(fill=tk.X, pady=3)
+        ttk.Label(storage_frame, text=f"📦 存储: {storage_total}/{storage_limit} ({storage_pct}%)",
+                 font=('Microsoft YaHei', 12),
+                 foreground=ResourceColors.DARK_GRAY,
+                 background=ResourceColors.WHITE).pack(anchor=tk.W)
+        
+        storage_bar_frame = tk.Frame(res_frame, bg=ResourceColors.WHITE)
+        storage_bar_frame.pack(fill=tk.X, pady=3)
+        storage_canvas = tk.Canvas(storage_bar_frame, width=430, height=20, bg=ResourceColors.WHITE, highlightthickness=0)
+        storage_canvas.pack()
+        
+        bar_width = int(420 * storage_pct / 100)
+        storage_canvas.create_rectangle(5, 2, 425, 18, fill=ResourceColors.GRAY, outline=ResourceColors.DARK_GRAY)
+        if bar_width > 0:
+            bar_color = ResourceColors.GREEN if storage_pct < 80 else (ResourceColors.YELLOW if storage_pct < 95 else ResourceColors.RED)
+            storage_canvas.create_rectangle(5, 2, 5 + bar_width, 18, fill=bar_color, outline="")
+        
+        ttk.Separator(content_frame, orient='horizontal').pack(fill=tk.X, pady=5, padx=15)
+        
+        char_frame = tk.LabelFrame(content_frame, text="村民状态", 
+                                    font=('Microsoft YaHei', 12, 'bold'),
+                                    bg=ResourceColors.WHITE, padx=10, pady=10)
+        char_frame.pack(fill=tk.X, padx=15, pady=5)
+        
+        busy_count = sum(1 for c in self.state.characters if c.is_busy)
+        free_count = population - busy_count
+        
+        ttk.Label(char_frame, text=f"总计: {population} 人 | 工作中: {busy_count} 人 | 空闲: {free_count} 人",
+                 font=('Microsoft YaHei', 11),
+                 background=ResourceColors.WHITE).pack(anchor=tk.W, pady=2)
+        
+        for i, char in enumerate(self.state.characters[:10]):
+            status = "工作中" if char.is_busy else "空闲"
+            status_color = ResourceColors.ORANGE if char.is_busy else ResourceColors.GREEN
+            assigned_text = ""
+            if char.assigned_cell:
+                assigned_text = f" (位置: {char.assigned_cell})"
+            
+            char_info = f"  • {char.name}: {status} | 今日采集: {char.collected_today}/{MAX_COLLECT_PER_DAY}{assigned_text}"
+            ttk.Label(char_frame, text=char_info,
+                     font=('Microsoft YaHei', 10),
+                     foreground=status_color,
+                     background=ResourceColors.WHITE).pack(anchor=tk.W, pady=1)
+        
+        if len(self.state.characters) > 10:
+            ttk.Label(char_frame, text=f"  ... 还有 {len(self.state.characters) - 10} 人",
+                     font=('Microsoft YaHei', 9),
+                     foreground=ResourceColors.DARK_GRAY,
+                     background=ResourceColors.WHITE).pack(anchor=tk.W, pady=1)
+        
+        ttk.Separator(content_frame, orient='horizontal').pack(fill=tk.X, pady=5, padx=15)
+        
+        build_frame = tk.LabelFrame(content_frame, text="建筑列表", 
+                                     font=('Microsoft YaHei', 12, 'bold'),
+                                     bg=ResourceColors.WHITE, padx=10, pady=10)
+        build_frame.pack(fill=tk.X, padx=15, pady=5)
+        
+        if self.state.buildings:
+            for building in self.state.buildings:
+                info = building.info
+                name = info.get('name', '未知建筑')
+                level = building.level
+                max_level = info.get('max_level', 1)
+                effects = building.current_effects
+                effect_desc = effects.get('description', '')
+                
+                upgrade_text = " (可升级↑)" if building.can_upgrade else ""
+                if building.can_upgrade:
+                    cost = building.get_upgrade_cost()
+                    upgrade_text = f" (可升级: 木{cost['wood']}矿{cost['stone']})"
+                
+                build_text = f"  • {name} (Lv{level}/{max_level}) - {effect_desc}{upgrade_text}"
+                ttk.Label(build_frame, text=build_text,
+                         font=('Microsoft YaHei', 10),
+                         foreground=ResourceColors.BUILDING_HUT,
+                         background=ResourceColors.WHITE).pack(anchor=tk.W, pady=1)
+        else:
+            ttk.Label(build_frame, text="暂无建筑",
+                     font=('Microsoft YaHei', 10),
+                     foreground=ResourceColors.GRAY,
+                     background=ResourceColors.WHITE).pack(anchor=tk.W, pady=1)
+        
+        ttk.Separator(content_frame, orient='horizontal').pack(fill=tk.X, pady=5, padx=15)
+        
+        effect_frame = tk.LabelFrame(content_frame, text="当前加成效果", 
+                                       font=('Microsoft YaHei', 12, 'bold'),
+                                       bg=ResourceColors.WHITE, padx=10, pady=10)
+        effect_frame.pack(fill=tk.X, padx=15, pady=5)
+        
+        if self.state.has_collection_boost:
+            ttk.Label(effect_frame, text="  ✓ 采集加速: 采集时间缩短为 0.5 天/个",
+                     font=('Microsoft YaHei', 10),
+                     foreground=ResourceColors.BLUE,
+                     background=ResourceColors.WHITE).pack(anchor=tk.W, pady=1)
+        else:
+            ttk.Label(effect_frame, text="  - 无采集加速 (建造采集站可获得)",
+                     font=('Microsoft YaHei', 10),
+                     foreground=ResourceColors.GRAY,
+                     background=ResourceColors.WHITE).pack(anchor=tk.W, pady=1)
+        
+        ttk.Label(effect_frame, text=f"  ✓ 存储上限: {self.state.storage_limit}",
+                 font=('Microsoft YaHei', 10),
+                 foreground=ResourceColors.DARK_GRAY,
+                 background=ResourceColors.WHITE).pack(anchor=tk.W, pady=1)
+        
+        ttk.Separator(content_frame, orient='horizontal').pack(fill=tk.X, pady=10, padx=15)
+        
+        ttk.Button(content_frame, text="关闭", style='Game.TButton',
+                  command=detail_window.destroy).pack(pady=10)
+        
+        detail_window.wait_window()
 
     def _advance_day(self):
         if not self.state:
